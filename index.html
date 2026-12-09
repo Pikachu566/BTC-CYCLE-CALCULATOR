@@ -1,0 +1,582 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d14">
+<title>BTC Cycle Calculator | Apit ~[P]ik@chuゞ GAMING</title>
+
+<style>
+:root {
+  --bg: #080d14;
+  --panel: #101923;
+  --panel2: #142230;
+  --cyan: #00e5ff;
+  --green: #00e6a0;
+  --red: #ff5874;
+  --text: #edf7ff;
+  --muted: #8295a8;
+  --border: rgba(0,229,255,.15);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% -20%, #123347 0%, transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 28px 18px 50px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.logo {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: linear-gradient(135deg,#00e5ff,#0874a0);
+  color: #00131b;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: 900;
+  margin: 0 auto 15px;
+  box-shadow: 0 0 30px #00e5ff35;
+}
+
+h1 {
+  font-size: clamp(23px,5vw,34px);
+  margin: 0;
+  letter-spacing: -.8px;
+}
+
+h1 span { color: var(--cyan); }
+
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 9px;
+  line-height: 1.6;
+}
+
+.panel {
+  background: linear-gradient(145deg,#111d29,#0d151f);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 22px;
+  margin-bottom: 17px;
+  box-shadow: 0 12px 35px #0003;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.number {
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: #00e5ff18;
+  color: var(--cyan);
+  font-size: 12px;
+}
+
+.control-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.control-label {
+  color: #b7c9d9;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.value-input {
+  width: 145px;
+  background: #080f18;
+  color: var(--cyan);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: right;
+  font-size: 15px;
+  font-weight: bold;
+  outline: none;
+}
+
+.value-input:focus {
+  border-color: var(--cyan);
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--cyan);
+  cursor: pointer;
+  margin: 10px 0;
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 9px;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.preset {
+  border: 1px solid var(--border);
+  background: #0c1722;
+  color: #b6d5e5;
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.preset:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 13px;
+}
+
+.result-card {
+  background: #0a131d;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 17px;
+  min-width: 0;
+}
+
+.result-card.main {
+  grid-column: 1 / -1;
+  background: linear-gradient(120deg,#07303b,#102536);
+  border-color: #00e5ff45;
+}
+
+.result-label {
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+
+.result-value {
+  font-size: clamp(22px,5vw,32px);
+  font-weight: 800;
+  letter-spacing: -.8px;
+  overflow-wrap: anywhere;
+}
+
+.cyan { color: var(--cyan); }
+.green { color: var(--green); }
+.red { color: var(--red); }
+
+.result-sub {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+.chart-panel {
+  margin-top: 18px;
+}
+
+.chart-title {
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.chart {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  height: 180px;
+  border-bottom: 1px solid #294153;
+  gap: 12px;
+  padding: 0 8px;
+}
+
+.bar-wrap {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bar {
+  width: min(55px,80%);
+  border-radius: 8px 8px 2px 2px;
+  min-height: 3px;
+  transition: height .25s ease;
+}
+
+.bar.one { background: #3284a5; }
+.bar.two {
+  background: linear-gradient(#00e5ff,#087ca2);
+  box-shadow: 0 0 20px #00e5ff35;
+}
+.bar.three { background: linear-gradient(#ff5874,#a72e50); }
+
+.bar-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.bar-price {
+  font-size: 10px;
+  color: #d8e9f5;
+  font-weight: bold;
+  text-align: center;
+}
+
+.footer {
+  text-align: center;
+  color: #657b8e;
+  font-size: 11px;
+  line-height: 1.8;
+  margin-top: 28px;
+}
+
+.reset {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: #122332;
+  color: var(--cyan);
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 17px;
+}
+
+.reset:hover { background: #193448; }
+
+@media(max-width:520px) {
+  .container { padding: 22px 13px 35px; }
+  .panel { padding: 17px; }
+  .value-input { width: 125px; }
+  .results { gap: 9px; }
+  .result-card { padding: 13px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <header class="header">
+    <div class="logo">₿</div>
+    <h1>BTC <span>CYCLE</span> CALCULATOR</h1>
+    <div class="subtitle">
+      KAJIAN KITARAN BITCOIN<br>
+      Apit ~[P]ik@chuゞ GAMING
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="section-title">
+      <span class="number">01</span>
+      BOTTOM PERMULAAN
+    </div>
+
+    <div class="control-head">
+      <label class="control-label">Harga permulaan (USD)</label>
+      <input id="startNum" class="value-input"
+        type="number" min="10000" max="130000"
+        step="100" value="40000">
+    </div>
+
+    <input id="startRange" type="range"
+      min="10000" max="130000" step="100" value="40000">
+
+    <div class="range-labels">
+      <span>$10,000</span>
+      <span>$130,000</span>
+    </div>
+
+    <div class="hint">Pilih harga bottom sejarah atau harga permulaan kitaran.</div>
+
+    <div class="presets">
+      <button class="preset" onclick="setStart(10000)">$10K</button>
+      <button class="preset" onclick="setStart(20000)">$20K</button>
+      <button class="preset" onclick="setStart(40000)">$40K</button>
+      <button class="preset" onclick="setStart(60000)">$60K</button>
+      <button class="preset" onclick="setStart(87000)">$87K</button>
+      <button class="preset" onclick="setStart(100000)">$100K</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title">
+      <span class="number">02</span>
+      KENAIKAN KE ATH
+    </div>
+
+    <div class="control-head">
+      <label class="control-label">Kenaikan (%)</label>
+      <input id="gainNum" class="value-input"
+        type="number" min="0" max="1500"
+        step="0.1" value="418.125">
+    </div>
+
+    <input id="gainRange" type="range"
+      min="0" max="1500" step="0.1" value="418.125">
+
+    <div class="range-labels">
+      <span>0%</span>
+      <span>+1,500%</span>
+    </div>
+
+    <div class="hint">Berapa peratus BTC naik dari bottom sehingga ATH?</div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title">
+      <span class="number">03</span>
+      KEJATUHAN BEAR MARKET
+    </div>
+
+    <div class="control-head">
+      <label class="control-label">Kejatuhan (%)</label>
+      <input id="dropNum" class="value-input"
+        type="number" min="0" max="90"
+        step="0.1" value="60">
+    </div>
+
+    <input id="dropRange" type="range"
+      min="0" max="90" step="0.1" value="60">
+
+    <div class="range-labels">
+      <span>0%</span>
+      <span>−90%</span>
+    </div>
+
+    <div class="hint">Berapa peratus harga jatuh daripada ATH?</div>
+
+    <div class="presets">
+      <button class="preset" onclick="setDrop(30)">−30%</button>
+      <button class="preset" onclick="setDrop(40)">−40%</button>
+      <button class="preset" onclick="setDrop(50)">−50%</button>
+      <button class="preset" onclick="setDrop(60)">−60%</button>
+      <button class="preset" onclick="setDrop(65)">−65%</button>
+      <button class="preset" onclick="setDrop(70)">−70%</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title">
+      <span class="number">04</span>
+      HASIL KIRAAN
+    </div>
+
+    <div class="results">
+      <div class="result-card main">
+        <div class="result-label">BITCOIN ATH SETERUSNYA</div>
+        <div class="result-value cyan" id="ath">$207,650</div>
+        <div class="result-sub">Harga tertinggi berdasarkan peratus kenaikan</div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-label">KENAIKAN DARI BOTTOM</div>
+        <div class="result-value green" id="gainResult">+418.13%</div>
+        <div class="result-sub">Pulangan harga dalam peratus</div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-label">KEJATUHAN BEAR MARKET</div>
+        <div class="result-value red" id="dropResult">−60%</div>
+        <div class="result-sub">Penurunan dari ATH</div>
+      </div>
+
+      <div class="result-card main">
+        <div class="result-label">BOTTOM SELEPAS BEAR MARKET</div>
+        <div class="result-value cyan" id="bottom">$83,060</div>
+        <div class="result-sub">Harga selepas kejatuhan daripada ATH</div>
+      </div>
+    </div>
+
+    <div class="chart-panel">
+      <div class="chart-title">GRAF PERGERAKAN KITARAN</div>
+      <div class="chart">
+        <div class="bar-wrap">
+          <div class="bar-price" id="chartStartPrice">$40K</div>
+          <div class="bar one" id="barStart"></div>
+          <div class="bar-label">BOTTOM<br>ASAL</div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-price" id="chartAthPrice">$208K</div>
+          <div class="bar two" id="barAth"></div>
+          <div class="bar-label">ATH</div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-price" id="chartBottomPrice">$83K</div>
+          <div class="bar three" id="barBottom"></div>
+          <div class="bar-label">BOTTOM<br>BAHARU</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="reset" onclick="resetAll()">
+      ↺ RESET KALKULATOR
+    </button>
+  </section>
+
+  <footer class="footer">
+    BTC CYCLE CALCULATOR<br>
+    Dibina untuk Fiq dengan Pikah ❤️<br>
+    Simulasi matematik sahaja — bukan ramalan harga.
+  </footer>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const startRange = $("startRange");
+const startNum = $("startNum");
+const gainRange = $("gainRange");
+const gainNum = $("gainNum");
+const dropRange = $("dropRange");
+const dropNum = $("dropNum");
+
+function money(value) {
+  return "$" + Math.round(value).toLocaleString("en-US");
+}
+
+function compact(value) {
+  if (value >= 1000000)
+    return "$" + (value / 1000000).toFixed(2) + "M";
+  if (value >= 1000)
+    return "$" + (value / 1000).toFixed(1) + "K";
+  return money(value);
+}
+
+function sync(range, number) {
+  range.addEventListener("input", () => {
+    number.value = range.value;
+    calculate();
+  });
+
+  number.addEventListener("input", () => {
+    if (number.value === "") return;
+    let v = Number(number.value);
+    v = Math.max(Number(range.min), Math.min(Number(range.max), v));
+    range.value = v;
+    calculate();
+  });
+
+  number.addEventListener("change", () => {
+    let v = Number(number.value);
+    v = Math.max(Number(range.min), Math.min(Number(range.max), v));
+    number.value = v;
+    range.value = v;
+    calculate();
+  });
+}
+
+sync(startRange, startNum);
+sync(gainRange, gainNum);
+sync(dropRange, dropNum);
+
+function setStart(value) {
+  startNum.value = value;
+  startRange.value = value;
+  calculate();
+}
+
+function setDrop(value) {
+  dropNum.value = value;
+  dropRange.value = value;
+  calculate();
+}
+
+function calculate() {
+  const start = Number(startNum.value) || 0;
+  const gain = Number(gainNum.value) || 0;
+  const drop = Number(dropNum.value) || 0;
+
+  const ath = start * (1 + gain / 100);
+  const bottom = ath * (1 - drop / 100);
+
+  $("ath").textContent = money(ath);
+  $("bottom").textContent = money(bottom);
+  $("gainResult").textContent = "+" + gain.toFixed(2) + "%";
+  $("dropResult").textContent = "−" + drop.toFixed(2) + "%";
+
+  $("chartStartPrice").textContent = compact(start);
+  $("chartAthPrice").textContent = compact(ath);
+  $("chartBottomPrice").textContent = compact(bottom);
+
+  // Skala graf secara relatif supaya perbezaan harga jelas.
+  const max = Math.max(start, ath, bottom, 1);
+
+  $("barStart").style.height =
+    Math.max(3, (start / max) * 130) + "px";
+
+  $("barAth").style.height =
+    Math.max(3, (ath / max) * 130) + "px";
+
+  $("barBottom").style.height =
+    Math.max(3, (bottom / max) * 130) + "px";
+}
+
+function resetAll() {
+  setStart(40000);
+  gainNum.value = 418.125;
+  gainRange.value = 418.125;
+  setDrop(60);
+}
+
+calculate();
+</script>
+</body>
+</html>
